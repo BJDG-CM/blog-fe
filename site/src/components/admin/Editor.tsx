@@ -507,7 +507,7 @@ export default function Editor() {
             <input
               ref={fileInput}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+              accept="image/png,image/jpeg,image/webp,image/gif"
               hidden
               onChange={(event) => {
                 const file = event.target.files?.[0];

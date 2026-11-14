@@ -12,19 +12,12 @@ import {
   uploadPath,
 } from '../../../lib/post-payload';
 
+import { detectImageType } from '../../../lib/image-type';
 import { rejectUnexpectedContentType } from '../../../lib/request-guard';
 
 type Env = GitHubEnv;
 
 const MAX_BYTES = 5 * 1024 * 1024;
-
-const ALLOWED = new Map<string, string>([
-  ['image/png', 'png'],
-  ['image/jpeg', 'jpg'],
-  ['image/webp', 'webp'],
-  ['image/gif', 'gif'],
-  ['image/svg+xml', 'svg'],
-]);
 
 /** POST /api/uploads/:slug — 본문에 넣을 이미지 업로드 */
 export const onRequestPost: PagesFunction<Env> = async (context) => {
@@ -44,7 +37,6 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     // Workers 런타임에는 File 전역이 없을 수 있어 형태로 판별한다.
     const file = entry as {
       size?: number;
-      type?: string;
       arrayBuffer?: () => Promise<ArrayBuffer>;
     } | null;
 
@@ -58,14 +50,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       throw new ValidationError('이미지는 5MB 이하만 올릴 수 있습니다.');
     }
 
-    const extension = ALLOWED.get(file.type ?? '');
-    if (!extension) {
-      throw new ValidationError('PNG, JPEG, WebP, GIF, SVG 만 올릴 수 있습니다.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const detected = detectImageType(bytes);
+    if (!detected) {
+      throw new ValidationError('PNG, JPEG, WebP, GIF 만 올릴 수 있습니다.');
     }
 
-    // 원본 이름을 그대로 쓰지 않고 타임스탬프로 새로 만든다.
-    const fileName = assertFileName(`${Date.now()}.${extension}`);
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    // 원본 이름과 MIME 을 믿지 않고, 바이트로 판별한 확장자와 타임스탬프로 새로 만든다.
+    const fileName = assertFileName(`${Date.now()}.${detected.extension}`);
 
     const path = uploadPath(slug, fileName);
     await writeFile(config, {

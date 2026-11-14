@@ -9,6 +9,7 @@
 
 /uploads/*
   Cache-Control: public, max-age=604800
+  Content-Security-Policy: default-src 'none'; sandbox
 
 /admin
   X-Robots-Tag: noindex, nofollow

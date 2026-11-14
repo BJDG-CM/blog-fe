@@ -66,8 +66,9 @@ PUBLIC_BASE_PATH: "/"
 프라이빗 모드를 쓸 때만 저장소 변수 `PRIVATE_MODE` 를 `true` 로 두고,
 시크릿 `PRIVATE_PASSPHRASE` 를 함께 등록합니다.
 
-`.github/workflows/deploy.yml` 은 기존 `yejunlee.com/blog-fe/` 를 유지하기 위해
-남아 있습니다. 새 도메인이 안정되면 지워도 됩니다.
+`.github/workflows/deploy.yml` 은 `yejunlee.com/blog-fe/` 로 들어온 방문자를
+`blog.yejunlee.com` 의 같은 경로로 보내는 리다이렉트 페이지(`pages-redirect/`)만
+배포합니다.
 
 ---
 

@@ -97,8 +97,9 @@ yarn test        # Vitest
 빌드 설정과 편집 API 에 필요한 환경 변수, Cloudflare Access 정책은
 [docs/cloudflare-setup.md](docs/cloudflare-setup.md) 에 정리해 두었습니다.
 
-`.github/workflows/deploy.yml` 은 기존 `yejunlee.com/blog-fe/` 를 유지하기 위해
-남아 있습니다. 새 도메인이 안정되면 지워도 됩니다.
+`.github/workflows/deploy.yml` 은 `yejunlee.com/blog-fe/` 로 들어온 방문자를
+`blog.yejunlee.com` 의 같은 경로로 보내는 리다이렉트 페이지(`pages-redirect/`)만
+배포합니다.
 
 ## 프라이빗 모드
 

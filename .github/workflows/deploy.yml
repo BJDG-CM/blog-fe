@@ -1,8 +1,12 @@
-name: Deploy GitHub Pages
+name: Deploy GitHub Pages redirect
 
 on:
   push:
     branches: [master]
+    paths:
+      - 'pages-redirect/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,26 +24,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: node .yarn/releases/yarn-3.3.1.cjs install --no-immutable
-
-      - name: Build site
-        env:
-          PUBLIC_BASE_PATH: "/${{ github.event.repository.name }}/"
-          PUBLIC_SITE_URL: "https://yejunlee.com/${{ github.event.repository.name }}/"
-          PUBLIC_PRIVATE_MODE: "${{ vars.PRIVATE_MODE || 'false' }}"
-          PRIVATE_PASSPHRASE: "${{ secrets.PRIVATE_PASSPHRASE }}"
-        run: node .yarn/releases/yarn-3.3.1.cjs workspace blog-site build
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: site/dist
+          path: pages-redirect
 
   deploy:
     needs: build

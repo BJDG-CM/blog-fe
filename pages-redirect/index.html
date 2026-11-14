@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>블로그를 옮겼습니다</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://blog.yejunlee.com/">
+<script>
+var p = location.pathname;
+var rest = p === '/blog-fe' ? '/' : p.indexOf('/blog-fe/') === 0 ? p.slice(8) : '/';
+location.replace('https://blog.yejunlee.com' + rest + location.search + location.hash);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://blog.yejunlee.com/"></noscript>
+</head>
+<body><p>블로그가 <a href="https://blog.yejunlee.com/">blog.yejunlee.com</a> 으로 옮겼습니다.</p></body>
+</html>

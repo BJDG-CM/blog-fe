@@ -132,7 +132,10 @@ export async function verifyAccessToken(
   }>(parts[1]);
 
   const now = Math.floor(Date.now() / 1000);
-  if (payload.exp !== undefined && payload.exp < now) {
+  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
+    throw new AccessError('토큰에 만료 시각이 없습니다.', 401);
+  }
+  if (payload.exp < now) {
     throw new AccessError('로그인이 만료되었습니다.', 401);
   }
   if (payload.nbf !== undefined && payload.nbf > now + 60) {

@@ -28,7 +28,7 @@ import katex from 'katex';
 import { FontSize } from './extensions/fontSize';
 import { ensureUniqueSlug, slugify } from './utils/slugify';
 
-const apiBase = 'http://localhost:5175';
+const apiBase = 'http://127.0.0.1:5175';
 const fonts = ['Pretendard', 'Noto Sans KR', 'Inter', 'Georgia', 'Courier New', 'Nanum Gothic'];
 const fontSizes = ['10', '12', '14', '16', '18', '20', '24', '32', '48'];
 
@@ -148,12 +148,17 @@ export default function App() {
       },
       doc: editor.getJSON()
     };
-    await fetch(`${apiBase}/api/posts`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    setMessage('자동 저장 완료');
+    try {
+      const response = await fetch(`${apiBase}/api/posts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setMessage('자동 저장 완료');
+    } catch {
+      setMessage('저장 실패: 작성도구 서버 응답을 확인하세요');
+    }
     setTimeout(() => setMessage(''), 1500);
   }, [current, editor]);
 

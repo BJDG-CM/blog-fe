@@ -1,4 +1,5 @@
 import { AccessError, verifyAccessToken, type AccessEnv } from '../../lib/access';
+import { rejectCrossOriginWrite } from '../../lib/request-guard';
 
 /**
  * /api/* 전체를 Cloudflare Access 뒤에 둔다.
@@ -10,6 +11,9 @@ export const onRequest: PagesFunction<AccessEnv> = async (context) => {
   if (context.request.method === 'OPTIONS') {
     return new Response(null, { status: 204 });
   }
+
+  const rejected = rejectCrossOriginWrite(context.request);
+  if (rejected) return rejected;
 
   try {
     const identity = await verifyAccessToken(context.request, context.env);

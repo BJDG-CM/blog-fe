@@ -12,6 +12,8 @@ import {
   uploadPath,
 } from '../../../lib/post-payload';
 
+import { rejectUnexpectedContentType } from '../../../lib/request-guard';
+
 type Env = GitHubEnv;
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -26,6 +28,12 @@ const ALLOWED = new Map<string, string>([
 
 /** POST /api/uploads/:slug — 본문에 넣을 이미지 업로드 */
 export const onRequestPost: PagesFunction<Env> = async (context) => {
+  const rejected = rejectUnexpectedContentType(
+    context.request,
+    'multipart/form-data',
+  );
+  if (rejected) return rejected;
+
   try {
     const config = readRepoConfig(context.env);
     const slug = assertSlug(context.params.slug);

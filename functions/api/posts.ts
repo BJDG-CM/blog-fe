@@ -14,6 +14,7 @@ import {
   serializePost,
 } from '../../lib/post-payload';
 import type { AccessIdentity } from '../../lib/access';
+import { rejectUnexpectedContentType } from '../../lib/request-guard';
 
 type Env = GitHubEnv;
 
@@ -59,6 +60,12 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
 /** POST /api/posts — 글 저장 (신규/수정 공통) */
 export const onRequestPost: PagesFunction<Env> = async (context) => {
+  const rejected = rejectUnexpectedContentType(
+    context.request,
+    'application/json',
+  );
+  if (rejected) return rejected;
+
   try {
     const config = readRepoConfig(context.env);
     const body = (await context.request.json()) as Record<string, unknown>;

@@ -10,7 +10,7 @@ describe('safeJsonForScript', () => {
   });
 
   it('& 와 U+2028/2029 도 \\u 로 바꾼다', () =>
-    expect(safeJsonForScript({ a: '<>&  ' })).toBe(
+    expect(safeJsonForScript({ a: '<>&\u2028\u2029' })).toBe(
       '{"a":"\\u003c\\u003e\\u0026\\u2028\\u2029"}',
     ));
 });

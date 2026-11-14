@@ -28,6 +28,8 @@ describe('detectImageType', () => {
       b('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
       b('RIFF', 0x24, 0, 0, 0, 'WAVE'),
       b(0x89, 'PNG'),
+      b(0xff, 0xd8),
+      b('RIFF', 0x24, 0),
       b(),
     ])
       expect(detectImageType(bad)).toBeNull();

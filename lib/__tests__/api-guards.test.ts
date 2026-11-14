@@ -25,6 +25,9 @@ describe('쓰기 API 가드', () => {
       ),
     );
     expect((res as Response).status).toBe(403);
+    expect(await (res as Response).json()).toEqual({
+      error: '다른 출처에서 보낸 쓰기 요청은 받지 않습니다.',
+    });
   });
 
   it('글 저장은 JSON 이 아니면 415', async () => {
@@ -38,6 +41,9 @@ describe('쓰기 API 가드', () => {
       ),
     );
     expect((res as Response).status).toBe(415);
+    expect(await (res as Response).json()).toEqual({
+      error: 'application/json 형식만 받습니다.',
+    });
   });
 
   it('업로드는 multipart 가 아니면 415', async () => {

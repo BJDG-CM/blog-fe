@@ -1,6 +1,7 @@
 ---
 import { site } from '../config';
 import { withBase } from '../utils/url';
+import { safeJsonForScript } from '../utils/jsonLd';
 
 type Props = {
   title: string;
@@ -104,5 +105,5 @@ const jsonLd =
 <script
   type="application/ld+json"
   is:inline
-  set:html={JSON.stringify(jsonLd)}
+  set:html={safeJsonForScript(jsonLd)}
 />

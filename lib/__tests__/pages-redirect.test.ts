@@ -46,4 +46,12 @@ describe('pages-redirect', () => {
     ])
       expect(read('index.html')).toContain(s);
   });
+
+  it('옛 RSS 주소는 새 피드를 가리키는 RSS 2.0 안내 피드를 돌려준다', () => {
+    const rss = read('rss.xml');
+    expect(rss).toContain('<rss version="2.0"');
+    expect(rss).toContain('<link>https://blog.yejunlee.com/rss.xml</link>');
+    expect(rss.match(/<item>/g)).toHaveLength(1);
+    expect(rss).not.toContain('yejunlee.com/blog-fe');
+  });
 });

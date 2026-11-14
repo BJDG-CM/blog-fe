@@ -13,7 +13,7 @@
     "build": "yarn workspace blog-site build",
     "preview": "yarn workspace blog-site preview",
     "lint": "yarn workspace blog-site lint",
-    "test": "yarn workspace blog-site test && vitest run",
+    "test": "yarn workspace blog-site test && yarn workspace blog-authoring test && vitest run",
     "typecheck": "yarn workspace blog-site exec tsc --noEmit && tsc --noEmit -p tsconfig.functions.json"
   },
   "devDependencies": {

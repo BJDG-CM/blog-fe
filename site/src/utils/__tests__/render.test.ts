@@ -1,4 +1,6 @@
+import DOMPurify from 'isomorphic-dompurify';
 import { describe, expect, it } from 'vitest';
+import { renderPost } from '../posts';
 import { enhanceHtml } from '../render';
 
 describe('enhanceHtml', () => {
@@ -50,4 +52,47 @@ describe('enhanceHtml', () => {
     expect(html).toContain('class="code-block"');
     expect(html).toContain('>code<');
   });
+});
+
+describe('본문 정제', () => {
+  const isClean = (html: string) => {
+    DOMPurify.sanitize(html);
+    return DOMPurify.removed.length === 0;
+  };
+
+  it('이미지 alt 속 문자열로 태그를 만들지 못한다', async () =>
+    expect(
+      isClean(
+        (await enhanceHtml('<img src="/a.png" alt="x>y<img src=x onerror=alert(1)>z">')).html,
+      ),
+    ).toBe(true));
+
+  it('헤딩 style 속 문자열로 태그를 만들지 못한다', async () =>
+    expect(
+      isClean(
+        (await enhanceHtml('<h2 style="text-align: x><img src=x onerror=alert(1)>">제목</h2>')).html,
+      ),
+    ).toBe(true));
+
+  it('renderPost 도 Tiptap 이미지 alt 주입을 막는다', async () => {
+    const { html } = await renderPost({
+      slug: 'xss',
+      meta: { title: 't', date: '2026-01-01', tags: [] },
+      doc: {
+        type: 'doc',
+        content: [
+          { type: 'image', attrs: { src: '/a.png', alt: 'x>y<img src=x onerror=alert(1)>z' } },
+        ],
+      },
+    });
+    expect(isClean(html)).toBe(true);
+  });
+
+  it('alt 에 > 가 있는 정상 이미지는 깨지지 않는다', async () =>
+    expect((await enhanceHtml('<img src="/a.png" alt="1 > 0">')).html).toContain(
+      'alt="1 > 0" loading="lazy"',
+    ));
+
+  it('DOM 속성 이름과 같은 슬러그도 id 를 유지한다', async () =>
+    expect((await enhanceHtml('<h2>Title</h2>')).html).toContain('<h2 id="title"'));
 });

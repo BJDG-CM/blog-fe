@@ -1,3 +1,4 @@
+import DOMPurify from 'isomorphic-dompurify';
 import { createHighlighter, type Highlighter } from 'shiki';
 import { slugify } from './slugify';
 
@@ -8,8 +9,23 @@ import { slugify } from './slugify';
  * - 표: 가로 스크롤 래퍼
  * - 이미지: lazy loading
  *
- * 입력은 이미 DOMPurify로 정제된 HTML이라고 가정한다.
+ * 입력은 이미 DOMPurify로 정제된 HTML이라고 가정하지만, 속성 값 속 `>` 때문에
+ * 정규식이 태그 경계를 잘못 잡을 수 있어 결과를 마지막에 다시 정제한다.
  */
+
+/**
+ * 마지막 정제는 기본 `SANITIZE_DOM` 이 `Title` 같은 슬러그의 id 를 document
+ * 속성과 충돌한다고 지우므로, slugify 출력 형태의 헤딩 id 만 예외로 둔다.
+ */
+DOMPurify.addHook('uponSanitizeAttribute', (node, data) => {
+  if (
+    data.attrName === 'id' &&
+    /^H[1-3]$/.test(node.nodeName) &&
+    /^[\w가-힣-]+$/.test(data.attrValue)
+  ) {
+    data.forceKeepAttr = true;
+  }
+});
 
 export type TocEntry = {
   depth: number;
@@ -99,7 +115,7 @@ function applyHeadings(html: string): { html: string; toc: TocEntry[] } {
   const used = new Set<string>();
 
   const out = html.replace(
-    /<h([1-3])([^>]*)>([\s\S]*?)<\/h\1>/g,
+    /<h([1-3])((?:[^>"]|"[^"]*")*)>([\s\S]*?)<\/h\1>/g,
     (_match, level: string, attrs: string, inner: string) => {
       const depth = Number(level);
       const text = decodeEntities(inner.replace(/<[^>]+>/g, '')).trim();
@@ -135,7 +151,7 @@ function wrapTables(html: string): string {
 }
 
 function enhanceImages(html: string): string {
-  return html.replace(/<img\b([^>]*?)\/?>/g, (match, attrs: string) => {
+  return html.replace(/<img\b((?:[^>"]|"[^"]*")*?)\/?>/g, (match, attrs: string) => {
     if (/loading=/.test(attrs)) return match;
     return `<img${attrs} loading="lazy" decoding="async" />`;
   });
@@ -197,5 +213,5 @@ export async function enhanceHtml(
   let output = wrapTables(withHeadings.html);
   output = enhanceImages(output);
   output = await highlightCodeBlocks(output);
-  return { html: output, toc: withHeadings.toc };
+  return { html: DOMPurify.sanitize(output), toc: withHeadings.toc };
 }

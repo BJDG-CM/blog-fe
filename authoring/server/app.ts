@@ -19,6 +19,18 @@ export function createApp(options: { repoRoot?: string } = {}): Express {
   const upload = multer({ dest: path.join(repoRoot, '.tmp') });
   const app = express();
 
+  // DNS rebinding 으로 다른 사이트가 응답을 읽지 못하도록 Host 를 확인한다.
+  app.use((req, res, next) => {
+    // 실제로 연결된 포트(운영에서는 PORT)와 함께 localhost / 127.0.0.1 만 허용한다.
+    const port = req.socket.localPort;
+    const allowed = [`localhost:${port}`, `${HOST}:${port}`];
+    if (!allowed.includes(req.headers.host ?? '')) {
+      res.status(403).json({ error: 'forbidden host' });
+      return;
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '10mb' }));
   app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);

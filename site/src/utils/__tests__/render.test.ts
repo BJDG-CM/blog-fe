@@ -90,7 +90,7 @@ describe('본문 정제', () => {
 
   it('alt 에 > 가 있는 정상 이미지는 깨지지 않는다', async () =>
     expect((await enhanceHtml('<img src="/a.png" alt="1 > 0">')).html).toContain(
-      'alt="1 > 0" loading="lazy"',
+      'alt="1 &gt; 0" loading="lazy"',
     ));
 
   it('DOM 속성 이름과 같은 슬러그도 id 를 유지한다', async () =>

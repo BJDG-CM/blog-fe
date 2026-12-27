@@ -1,5 +1,5 @@
 ---
-import { ViewTransitions } from 'astro:transitions';
+import { ClientRouter } from 'astro:transitions';
 import { site } from '../config';
 import { withBase } from '../utils/url';
 import { buildSearchIndex } from '../utils/posts';
@@ -74,7 +74,7 @@ const base = withBase('');
       noindex={noindex}
     />
 
-    <ViewTransitions />
+    <ClientRouter />
 
     {/* 첫 페인트 전에 테마를 확정해 깜빡임(FOUC)을 막는다. */}
     <script is:inline>
